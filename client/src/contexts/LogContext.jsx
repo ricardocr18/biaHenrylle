@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 
 const LogContext = createContext();
 
@@ -15,17 +15,7 @@ export const LogProvider = ({ children }) => {
   const [isLogVisible, setIsLogVisible] = useState(false);
   const [debugMode, setDebugMode] = useState(false);
 
-  useEffect(() => {
-    // Verifica se o modo debug está habilitado via environment variable
-    const debugEnabled = import.meta.env.VITE_DEBUG_MODE === 'true';
-    setDebugMode(debugEnabled);
-    
-    if (debugEnabled) {
-      addLog('INFO', 'Modo debug habilitado', 'Sistema inicializado com logs visíveis');
-    }
-  }, []);
-
-  const addLog = (type, message, details = null) => {
+  const addLog = useCallback((type, message, details = null) => {
     const timestamp = new Date().toLocaleTimeString('pt-BR');
     const logEntry = {
       id: Date.now() + Math.random(),
@@ -36,50 +26,62 @@ export const LogProvider = ({ children }) => {
     };
 
     setLogs(prev => [logEntry, ...prev].slice(0, 50)); // Mantém apenas os 50 logs mais recentes
-    
+
     // Log no console também
     const logMethod = type === 'ERROR' ? 'error' : type === 'WARNING' ? 'warn' : 'log';
     console[logMethod](`[${timestamp}] ${type}: ${message}`, details || '');
-  };
+  }, []);
 
-  const clearLogs = () => {
+  useEffect(() => {
+    // Verifica se o modo debug está habilitado via environment variable
+    const debugEnabled = import.meta.env.VITE_DEBUG_MODE === 'true';
+    setDebugMode(debugEnabled);
+
+    if (debugEnabled) {
+      addLog('INFO', 'Modo debug habilitado', 'Sistema inicializado com logs visíveis');
+    }
+  }, [addLog]);
+
+  const clearLogs = useCallback(() => {
     setLogs([]);
     addLog('INFO', 'Logs limpos', 'Histórico de logs foi resetado');
-  };
+  }, [addLog]);
 
-  const toggleLogVisibility = () => {
+  const toggleLogVisibility = useCallback(() => {
     setIsLogVisible(prev => !prev);
-  };
+  }, []);
 
   // Função para interceptar e logar requests da API
-  const logApiRequest = (method, url, payload = null) => {
+  const logApiRequest = useCallback((method, url, payload = null) => {
     addLog('INFO', `API ${method}`, `${url}${payload ? ' | Payload: ' + JSON.stringify(payload) : ''}`);
-  };
+  }, [addLog]);
 
-  const logApiResponse = (method, url, status, data = null) => {
+  const logApiResponse = useCallback((method, url, status, data = null) => {
     const type = status >= 200 && status < 300 ? 'SUCCESS' : 'ERROR';
     const message = `API ${method} - ${status}`;
     const details = `${url} | Response: ${data ? JSON.stringify(data).substring(0, 100) : 'Sem dados'}`;
     addLog(type, message, details);
-  };
+  }, [addLog]);
 
-  const logApiError = (method, url, error) => {
+  const logApiError = useCallback((method, url, error) => {
     addLog('ERROR', `API ${method} FALHOU`, `${url} | Erro: ${error.message}`);
-  };
+  }, [addLog]);
+
+  const value = useMemo(() => ({
+    logs,
+    isLogVisible,
+    debugMode,
+    addLog,
+    clearLogs,
+    toggleLogVisibility,
+    logApiRequest,
+    logApiResponse,
+    logApiError,
+  }), [logs, isLogVisible, debugMode, addLog, clearLogs, toggleLogVisibility, logApiRequest, logApiResponse, logApiError]);
 
   return (
-    <LogContext.Provider value={{
-      logs,
-      isLogVisible,
-      debugMode,
-      addLog,
-      clearLogs,
-      toggleLogVisibility,
-      logApiRequest,
-      logApiResponse,
-      logApiError,
-    }}>
+    <LogContext.Provider value={value}>
       {children}
     </LogContext.Provider>
   );
-}; 
+};

@@ -921,3 +921,105 @@ footer {
 .badge-error {
   color: #dc3545;
 }
+
+/* Version Page */
+.version-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  margin-bottom: 1.25rem;
+  color: var(--text-secondary);
+}
+
+.breadcrumb-link {
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.breadcrumb-link:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb-sep {
+  color: var(--text-secondary);
+}
+
+.breadcrumb-current {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.version-grid {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 480px) {
+  .version-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+.version-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.version-status-label,
+.version-env-label {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.version-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  margin-top: 0.75rem;
+}
+
+.version-error {
+  color: var(--accent-danger);
+  font-size: 0.875rem;
+  margin-top: 0.75rem;
+  line-height: 1.4;
+}
+
+/* Header nav link with active state */
+.header-nav-link {
+  font-size: 0.75rem;
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  transition: background 0.15s ease;
+}
+
+.header-nav-link:hover {
+  background: var(--bg-secondary);
+}
+
+.header-nav-link.active {
+  background: var(--accent-primary);
+  color: #fff;
+}
+
+/* Spinner animation */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+}

@@ -1,0 +1,13 @@
+{
+  "name": "devops",
+  "description": "",
+  "prompt": "",
+  "tools": [
+      "*"
+    ],
+    "resources": [
+      "file://AmazonQ.md",
+      "file://README.md",
+      "file://.kiro/rules/**/*.md"
+    ]
+}
