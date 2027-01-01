@@ -29,7 +29,7 @@
       },
       {
       "capability": "shell",
-      "match": ["cat *", "ls *", "find *", "cat", "ls", "find", "grep *", "grep"],
+      "match": ["cat *", "ls *", "find *", "cat", "ls", "find", "grep *", "grep", "head *", "head"],
       "effect": "allow"
       },
       {

@@ -30,9 +30,10 @@ O agent que iniciar a task deverá seguir este fluxo OBRIGATÓRIO:
    - Se NÃO estiver em `ia-main`, deve informar e perguntar se pode retornar para ele antes de iniciar a task
    - Aguardar autorização do usuário
 
-2. **Após autorização, trocar para ia-main:**
+2. **Após autorização, trocar para ia-main e atualizar:**
    ```bash
    git checkout ia-main
+   git pull origin ia-main
    ```
 
 3. **Mover a task para doing:**
@@ -40,10 +41,11 @@ O agent que iniciar a task deverá seguir este fluxo OBRIGATÓRIO:
    mv .kiro/tasks/XXX-tipo-resumo.md .kiro/tasks/doing/
    ```
 
-4. **Commit da movimentação no ia-main:**
+4. **Commit e push da movimentação no ia-main:**
    ```bash
    git add .kiro/tasks/
    git commit -m "move: task XXX para doing"
+   git push origin ia-main
    ```
 
 5. **Criar worktree para a task:**
@@ -64,6 +66,7 @@ O agent que iniciar a task deverá seguir este fluxo OBRIGATÓRIO:
    - Implementar as atividades da task
    - Fazer commits frequentes e descritivos
    - Marcar itens do checklist conforme conclusão
+   - Push do branch: `git push -u origin feature/XXX-tipo-resumo`
 - Você deverá delegar a atividade para inicio de um desses agentes: 
     - dev (.kiro/agents/dev.json)
     - devops(.kiro/agents/devops.json)
@@ -75,7 +78,7 @@ O local que o arquivo deve ser criado, será na pasta .kiro/tasks
 mover esse arquivo para uma pasta na mesma folder acima, chamado done/
 
 - Sempre que você criar uma nova task, você me sinaliza para que eu possa revisar.
-- Após eu dizer que está ok a revisão, Você pergunta se já pode ser feito o commit dela localmente (lembre de fazer commit da task e do sequencial). Não há push para repositório remoto — trabalhamos apenas localmente.
+- Após eu dizer que está ok a revisão, Você pergunta se já pode ser feito o commit e push dela para o repositório remoto (lembre de fazer commit e push da task e do sequencial). O repositório remoto (`origin`) é o meu fork pessoal (`ricardocr18/biaHenrylle`) — nunca o repositório original do instrutor.
 
 - Sempre que criar a task, você precisa ter claro o checklist de atividades de cada agent.
     - Uma etapa obrigatória nesse checklist é de marcar as atividades à medida que elas forem concluídas, ou seja, durante o processo de implementação.
@@ -83,7 +86,7 @@ mover esse arquivo para uma pasta na mesma folder acima, chamado done/
     
 - Na task precisa estar claro que SEMPRE quem irá finalizar a task e mover ela para done seja você (po)
  - Coloque uma etapa na task, informando que quando os agentes concluirem as tarefas, precisam dizer que ela precisa ser passada para você para que possa ser encerrada.
- - **CRÍTICO:** O agent NUNCA deve remover o worktree. Apenas você (PO) faz isso após o merge local da feature em `ia-main`.
+ - **CRÍTICO:** O agent NUNCA deve remover o worktree. Apenas você (PO) faz isso após o PR ser mergeado no GitHub.
  
  - Precisa estar documentado essa etapa do que você deverá fazer ao final:
     - Ver se tudo foi implementado
@@ -92,23 +95,35 @@ mover esse arquivo para uma pasta na mesma folder acima, chamado done/
     - Tudo estando ok, você vai me informar que está finalizado
     - **Voltar para raiz:** `cd ../../..`
     - Mover a task para done: `mv .kiro/tasks/doing/XXX-tipo-resumo.md .kiro/tasks/done/`
-    - Fazer commit final no ia-main:
+    - Fazer commit e push final no ia-main:
       ```bash
       git checkout ia-main
       git add .kiro/tasks/
       git commit -m "move: task XXX para done"
+      git push origin ia-main
       ```
-    - **Fazer merge local da feature em `ia-main`:**
+    - **ANTES de abrir o PR, entrar no worktree da feature:**
       ```bash
       cd .kiro/worktrees/XXX-tipo-resumo
       git branch --show-current  # Confirmar que está em feature/XXX-tipo-resumo
-      cd ../../..
-      git checkout ia-main
-      git merge feature/XXX-tipo-resumo
       ```
-
-    - **APÓS O MERGE LOCAL (ETAPA FINAL):**
+    - Abrir Pull Request do branch da feature contra o branch `ia-main`, **no meu fork** (`ricardocr18/biaHenrylle`):
       ```bash
+      gh pr create --repo ricardocr18/biaHenrylle --base ia-main --title "XXX: <resumo>" --body "Closes task XXX"
+      ```
+    - O PR deve sempre ser aberto do branch da feature (ex: `feature/004-feat-checkbox-importante-padrao`) contra `ia-main`
+    - **CRÍTICO:** SEMPRE usar `--repo ricardocr18/biaHenrylle` no comando `gh pr create`. Como este repositório é um fork, o `gh` por padrão tenta abrir o PR contra o repositório original do instrutor (`henrylle/bia`) — isso NUNCA deve acontecer.
+    - Nunca abrir PR contra `main` (nem do fork, nem do repositório original)
+
+    - **APÓS O PR SER MERGEADO (ETAPA FINAL):**
+      ```bash
+      # Voltar para raiz do projeto
+      cd ../../..
+
+      # Atualizar ia-main local com o merge feito no GitHub
+      git checkout ia-main
+      git pull origin ia-main
+
       # Remover o worktree
       git worktree remove .kiro/worktrees/XXX-tipo-resumo
       
@@ -121,7 +136,7 @@ mover esse arquivo para uma pasta na mesma folder acima, chamado done/
       # (Opcional) Deletar branch local
       git branch -d feature/XXX-tipo-resumo
       ```
-    - Notificar conclusão: "Task XXX finalizada. Worktree removido. Feature mergeada localmente em ia-main com sucesso."
+    - Notificar conclusão: "Task XXX finalizada. Worktree removido. PR #<número> mergeado com sucesso no meu fork."
 
 
 
@@ -152,13 +167,14 @@ Antes de começar a implementar, o agent deve:
 - [ ] **Verificar branch atual:** `git branch --show-current`
   - Se não estiver em `ia-main`, **PERGUNTAR** ao usuário se pode trocar
   - Aguardar autorização
-  - Após autorização: `git checkout ia-main`
+  - Após autorização: `git checkout ia-main && git pull origin ia-main`
 
 - [ ] **Mover task para doing:**
   ```bash
   mv .kiro/tasks/XXX-tipo-resumo.md .kiro/tasks/doing/
   git add .kiro/tasks/
   git commit -m "move: task XXX para doing"
+  git push origin ia-main
   ```
 
 - [ ] **Criar worktree:**
@@ -186,10 +202,11 @@ git branch --show-current
 # Deve mostrar: feature/XXX-tipo-resumo
 ```
 
-### 2. Commit Final
+### 2. Commit e Push Final
 ```bash
 git add .
 git commit -m "tipo: finaliza implementação da task XXX"
+git push origin feature/XXX-tipo-resumo
 ```
 
 ### 3. Voltar para Raiz e Notificar PO
@@ -198,9 +215,9 @@ cd ../../..  # Voltar para raiz do projeto
 ```
 
 **NOTIFICAR O PO:**
-> "Task XXX concluída. Todos os itens do checklist marcados. Branch `feature/XXX-tipo-resumo` pronto localmente. Aguardando revisão do PO para encerramento e merge."
+> "Task XXX concluída. Todos os itens do checklist marcados. Branch `feature/XXX-tipo-resumo` com push realizado. Aguardando revisão do PO para encerramento e abertura de PR."
 
-**⚠️ NÃO REMOVER O WORKTREE. Apenas o PO faz isso após o merge local.**
+**⚠️ NÃO REMOVER O WORKTREE. Apenas o PO faz isso após o PR ser mergeado.**
 ```
 
 ### 4. Seção de Encerramento pelo PO (final da task)
@@ -224,29 +241,32 @@ cd ../../..
 # Mover task para done
 mv .kiro/tasks/doing/XXX-tipo-resumo.md .kiro/tasks/done/
 
-# Commit no ia-main
+# Commit e push no ia-main
 git checkout ia-main
 git add .kiro/tasks/
 git commit -m "move: task XXX para done"
+git push origin ia-main
 ```
 
-### 3. Merge Local da Feature em ia-main
+### 3. Abrir Pull Request
 ```bash
-# Confirmar que está no branch da feature
+# ANTES de abrir PR: confirmar que está no branch da feature
 cd .kiro/worktrees/XXX-tipo-resumo
 git branch --show-current
 # Deve mostrar: feature/XXX-tipo-resumo
 
-# Voltar para raiz e fazer merge local em ia-main
-cd ../../..
-git checkout ia-main
-git merge feature/XXX-tipo-resumo
+# Abrir PR contra ia-main, SEMPRE no meu fork (--repo obrigatório)
+gh pr create --repo ricardocr18/biaHenrylle --base ia-main --title "XXX: [Resumo]" --body "Closes task XXX"
 ```
 
-### 4. Após o Merge
+### 4. Após PR Mergeado
 ```bash
 # Voltar para raiz
 cd ../../..
+
+# Atualizar ia-main local com o merge feito no GitHub
+git checkout ia-main
+git pull origin ia-main
 
 # Remover worktree
 git worktree remove .kiro/worktrees/XXX-tipo-resumo
